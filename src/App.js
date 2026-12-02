@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { styled } from '@material-ui/core/styles';
 import Home from './Home.js';
 import Contact from './Contact.js';
-import Lamps from './Lamps.js';
 import AppBar from '@material-ui/core/AppBar';
 import { HashLink as Link } from 'react-router-hash-link';
 import './App.css';
@@ -54,38 +53,24 @@ function ScrollToTop() {
 }
 
 function Nav() {
-  const { pathname } = useLocation();
-  const minimal = pathname.startsWith('/lamps');
-
   return (
-    <ClearBar
-      position={minimal ? 'absolute' : 'relative'}
-      id="headerBar"
-      className={minimal ? 'on-dark' : undefined}
-    >
+    <ClearBar position="relative" id="headerBar">
       <NavLink to="/" className="Name">Nora Kako</NavLink>
-      {!minimal && (
-        <>
-          <a className="hover-underline" href="https://flocksf.com/#/work" target="_blank" rel="noopener noreferrer">Work<ArrowIcon /></a>
-          <a className="hover-underline" href={process.env.PUBLIC_URL + '/NoraKakoResume.pdf'} target="_blank" rel="noopener noreferrer">Resume<ArrowIcon /></a>
-          <NavLink to="/contact" className="hover-underline">Contact</NavLink>
-        </>
-      )}
+      <a className="hover-underline" href="https://flocksf.com/#/work" target="_blank" rel="noopener noreferrer">Work<ArrowIcon /></a>
+      <a className="hover-underline" href={process.env.PUBLIC_URL + '/NoraKakoResume.pdf'} target="_blank" rel="noopener noreferrer">Resume<ArrowIcon /></a>
+      <NavLink to="/contact" className="hover-underline">Contact</NavLink>
     </ClearBar>
   );
 }
 
-// Mobile-only: the rainbow aura fades in as you scroll. Off on /lamps.
+// Mobile-only: the rainbow aura fades in as you scroll.
 function ScrollAura() {
-  const { pathname } = useLocation();
-  const auraDisabled = pathname.startsWith('/lamps');
-
   useEffect(() => {
     let ticking = false;
     const mobileQuery = window.matchMedia('(max-width: 767px)');
 
     function updateAuraProgress() {
-      if (!mobileQuery.matches || auraDisabled) {
+      if (!mobileQuery.matches) {
         document.documentElement.style.setProperty('--aura', 0);
         ticking = false;
         return;
@@ -113,7 +98,17 @@ function ScrollAura() {
       window.removeEventListener('resize', onScroll);
       mobileQuery.removeEventListener('change', onScroll);
     };
-  }, [auraDisabled]);
+  }, []);
+
+  return null;
+}
+
+// The lamps page moved to its own site. /lamps itself is served by the static
+// redirect from scripts/seo.js; this covers variants like /lamps/.
+function LampsRedirect() {
+  useEffect(() => {
+    window.location.replace('https://shizu.studio/');
+  }, []);
 
   return null;
 }
@@ -129,7 +124,7 @@ export default function App() {
            <Contact />
         </Route>
         <Route path="/lamps">
-           <Lamps />
+           <LampsRedirect />
         </Route>
         <Route path="/" exact>
            <Home />
